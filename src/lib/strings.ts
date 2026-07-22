@@ -1,13 +1,11 @@
-// كل نصوص الواجهة بالعامية المصرية في مكان واحد.
-// لو حابب تغيّر أي كلمة، غيّرها من هنا وهتتغير في كل التطبيق.
-
-import type { RsvpStatus } from "@/types";
+// All user-facing UI text (Egyptian Arabic) lives here in one place.
+// Change any wording here and it updates everywhere in the app.
 
 export const t = {
   appTitle: "قايمة معازيم الفرح",
   appSubtitle: "أنا وهي بنجهّز اللستة مع بعض ❤️",
 
-  // شاشة الرقم السري
+  // PIN screen
   pin: {
     title: "اكتب الرقم السري",
     subtitle: "التطبيق بينا إحنا الاتنين بس 😉",
@@ -18,7 +16,7 @@ export const t = {
     hide: "إخفاء",
   },
 
-  // الجوانب
+  // Sides
   sides: {
     groom: "لستة العريس",
     bride: "لستة العروسة",
@@ -27,7 +25,7 @@ export const t = {
     both: "الكل",
   },
 
-  // الملخص
+  // Summary
   summary: {
     guests: "معازيم",
     heads: "إجمالي العدد",
@@ -38,36 +36,24 @@ export const t = {
     of: "من",
   },
 
-  // حالة الحضور
-  rsvp: {
-    label: "الحضور",
-    pending: "لسه",
-    yes: "هييجي",
-    no: "مش هييجي",
-  },
-
-  // الفورم
+  // Add/edit form
   form: {
     addTitle: "زوّد معزوم",
     editTitle: "تعديل بيانات المعزوم",
     name: "الاسم",
-    namePlaceholder: "مثلاً: عمو سمير",
+    namePlaceholder: "مثلاً: مجدي موريس",
     side: "مين اللي عازمه؟",
     group: "العيلة / المجموعة",
-    groupPlaceholder: "مثلاً: عيلة خالو",
+    groupPlaceholder: "اختر المجموعة",
     partySize: "عدد الأفراد",
     partyHint: "هو + اللي معاه (الزوجة والولاد)",
-    phone: "التليفون",
-    phonePlaceholder: "اختياري",
-    notes: "ملاحظات",
-    notesPlaceholder: "أي حاجة تحب تفتكرها",
     save: "حفظ",
     add: "ضيف",
-    cancel: "إلغا",
+    cancel: "إلغاء",
     nameRequired: "لازم تكتب الاسم الأول",
   },
 
-  // تحذير التكرار
+  // Duplicate-name warning
   dup: {
     title: "الاسم ده موجود قبل كده 🤔",
     body: "لقينا حد بنفس الاسم في اللستة. متأكد إنه شخص تاني ومش هتعزم نفس الشخص مرتين؟",
@@ -78,16 +64,15 @@ export const t = {
     cancel: "آه صح، بلاش",
   },
 
-  // كارت المعزوم
+  // Guest card
   card: {
     edit: "عدّل",
     delete: "امسح",
     people: "أفراد",
     person: "فرد",
-    noPhone: "من غير تليفون",
   },
 
-  // مسح
+  // Delete
   del: {
     title: "تمسح المعزوم ده؟",
     body: "هيتشال من اللستة، بس تقدر تتراجع بعدها على طول.",
@@ -97,35 +82,34 @@ export const t = {
     undo: "تراجع",
   },
 
-  // مجموعات
+  // Groups
   groups: {
     ungrouped: "من غير مجموعة",
+    choices: ["عيلة الأم", "عيلة الأب", "الأصدقاء"],
   },
 
-  // البحث والأدوات
+  // Search & tools
   tools: {
     searchPlaceholder: "دوّر على حد بالاسم…",
     empty: "مفيش حد هنا لسه",
     emptyHint: "دوس على زر (زوّد معزوم) وابدأ اللستة 👇",
     noResults: "مفيش نتايج للبحث ده",
-    export: "نزّل اللستة (Excel)",
-    print: "اطبع",
-    exportAll: "الكل",
   },
 
-  // CSV headers
-  csv: {
-    name: "الاسم",
-    side: "الناحية",
-    group: "المجموعة",
-    partySize: "عدد الأفراد",
-    phone: "التليفون",
-    rsvp: "الحضور",
-    notes: "ملاحظات",
+  // PDF / print export — a list for preparing the invitation cards
+  pdf: {
+    download: "نزّل PDF للدعوات",
+    title: "قايمة المعازيم لتجهيز الدعوات",
+    intro:
+      "كل سطر = دعوة واحدة. «عدد الأفراد» هو عدد الأشخاص اللي الدعوة تشملهم.",
+    invitations: "عدد الدعوات",
+    heads: "إجمالي الأفراد",
+    colNum: "م",
+    colName: "الاسم",
+    colParty: "عدد الأفراد",
+    generatedAt: "القايمة اتطبعت في",
   },
 
   loading: "بنحمّل اللستة…",
   errorLoad: "حصلت مشكلة في تحميل اللستة",
 } as const;
-
-export const RSVP_ORDER: RsvpStatus[] = ["yes", "pending", "no"];

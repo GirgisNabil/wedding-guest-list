@@ -17,7 +17,7 @@ export function PinGate({ onUnlock }: PinGateProps) {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    // لو مفيش PIN متظبط في البيئة، نعدّي عشان ما نقفلش التطبيق على نفسنا
+    // If no PIN is configured in the env, let it through so we don't lock ourselves out
     if (!EXPECTED_PIN || value.trim() === EXPECTED_PIN) {
       onUnlock();
     } else {

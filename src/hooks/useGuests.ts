@@ -5,7 +5,7 @@ import type {
   RealtimePostgresChangesPayload,
 } from "@supabase/supabase-js";
 
-// بيوحّد الاسم للمقارنة: يشيل المسافات الزيادة ويخليه lower-case
+// Normalize a name for comparison: collapse extra spaces and lowercase it
 function normalizeName(name: string | null | undefined): string {
   return (name ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -25,11 +25,11 @@ export function useGuests(): UseGuestsResult {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  // نسخة حيّة من اللستة عشان نستخدمها جوه الـ callbacks من غير إعادة اشتراك
+  // Live copy of the list so callbacks can read it without re-subscribing
   const guestsRef = useRef<Guest[]>([]);
   guestsRef.current = guests;
 
-  // تحميل أولي
+  // Initial load
   useEffect(() => {
     let active = true;
     (async () => {
@@ -50,7 +50,7 @@ export function useGuests(): UseGuestsResult {
     };
   }, []);
 
-  // الاشتراك في الـ Realtime
+  // Subscribe to realtime changes
   useEffect(() => {
     const channel = supabase
       .channel("guests-changes")
@@ -84,7 +84,7 @@ export function useGuests(): UseGuestsResult {
   }, []);
 
   const addGuest = useCallback(async (guest: GuestInput): Promise<Guest> => {
-    // تحديث متفائل: نضيف محليًا بعد تأكيد السيرفر
+    // Optimistic-ish: add locally after the server confirms
     const { data, error } = await supabase
       .from("guests")
       .insert(guest)
@@ -120,7 +120,7 @@ export function useGuests(): UseGuestsResult {
     if (error) throw new Error(error.message);
   }, []);
 
-  // إعادة إدراج (للتراجع عن المسح) بنفس الـ id عشان يتزامن على الأجهزة
+  // Re-insert (undo delete) with the same id so it syncs across devices
   const restoreGuest = useCallback(
     async (guest: GuestInput): Promise<Guest> => {
       const { data, error } = await supabase
@@ -138,8 +138,8 @@ export function useGuests(): UseGuestsResult {
     []
   );
 
-  // بيدوّر على معزوم بنفس الاسم في اللستة كلها (الناحيتين)
-  // مع إمكانية استثناء id معيّن (وقت التعديل)
+  // Find a guest with the same name anywhere in the list (both sides),
+  // optionally excluding a given id (used while editing)
   const findDuplicate = useCallback(
     (name: string, excludeId: string | null = null): Guest | null => {
       const target = normalizeName(name);

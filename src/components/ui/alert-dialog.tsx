@@ -45,7 +45,7 @@ const AlertDialogHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn("flex flex-col gap-2 text-center sm:text-right", className)}
+    className={cn("flex flex-col gap-2 text-center sm:text-start", className)}
     {...props}
   />
 );

@@ -49,7 +49,7 @@ export function SideTabs({
 
   return (
     <>
-      {/* موبايل: تابات */}
+      {/* Mobile: tabs */}
       <div className="md:hidden">
         <Tabs
           value={activeSide}
@@ -70,7 +70,7 @@ export function SideTabs({
         </Tabs>
       </div>
 
-      {/* شاشة كبيرة: عمودين جنب بعض */}
+      {/* Large screens: two columns side by side */}
       <div className="hidden gap-6 md:grid md:grid-cols-2">
         {groomPanel}
         {bridePanel}

@@ -32,7 +32,7 @@
     --input: 345 25% 88%;
     --ring: 340 45% 52%;
 
-    /* ألوان الجانبين */
+    /* Side colors */
     --groom: 210 60% 48%;
     --groom-foreground: 0 0% 100%;
     --bride: 330 65% 58%;
@@ -51,7 +51,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    /* خلفية ناعمة */
+    /* Soft background */
     background-image: radial-gradient(
         circle at 15% 0%,
         hsl(340 60% 95% / 0.6),
@@ -61,15 +61,16 @@
     min-height: 100vh;
   }
 
-  /* أرقام إنجليزية دايمًا حتى في السياق العربي */
+  /* Tabular (evenly spaced) Latin digits. No direction override here — Latin
+     digits already lay out correctly inside RTL text via the Unicode bidi
+     algorithm, and forcing LTR would reorder mixed Arabic+number strings. */
   .nums {
     font-feature-settings: "tnum";
-    direction: ltr;
-    unicode-bidi: embed;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* شريط تمرير رفيع */
+/* Thin scrollbar */
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -80,15 +81,124 @@
   }
 }
 
-/* نسخة الطباعة — نظيفة للقاعة/الكاترينج */
+/* The print document is hidden on screen; only shown when printing / Save as PDF */
+.print-doc {
+  display: none;
+}
+
+/* Print view — a clean list for preparing the invitation cards */
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
   .no-print {
+    display: none !important;
+  }
+  /* Hide the whole interactive app; show only the print document */
+  .app-root {
     display: none !important;
   }
   body {
     background: #fff;
   }
-  .print-block {
-    display: block !important;
+
+  .print-doc {
+    display: block;
+    color: #111;
+    font-family: "Cairo", "Tajawal", sans-serif;
+  }
+
+  .print-head {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .print-title {
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .print-intro {
+    font-size: 12px;
+    color: #555;
+    margin-top: 4px;
+  }
+  .print-overall {
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .print-side {
+    margin-top: 18px;
+  }
+  .print-side-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    border-bottom: 2px solid #111;
+    padding-bottom: 4px;
+  }
+  .print-side-tot {
+    font-size: 11px;
+    font-weight: 600;
+    color: #555;
+  }
+
+  .print-group {
+    margin-top: 10px;
+    break-inside: avoid;
+  }
+  .print-group-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .print-group-title span {
+    font-weight: 500;
+    color: #777;
+    font-size: 11px;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-table thead {
+    display: table-header-group;
+  }
+  .print-table th,
+  .print-table td {
+    border: 1px solid #bbb;
+    padding: 5px 8px;
+    text-align: start;
+    font-size: 12px;
+    vertical-align: top;
+  }
+  .print-table th {
+    background: #eee;
+    font-weight: 700;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-table .c-num {
+    width: 34px;
+    text-align: center;
+  }
+  .print-table .c-party {
+    width: 90px;
+    text-align: center;
+  }
+  .print-table tr {
+    break-inside: avoid;
+  }
+
+  .print-foot {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 10px;
+    color: #888;
   }
 }

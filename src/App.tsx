@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Heart, Plus, Download, Printer, Loader2 } from "lucide-react";
+import { Heart, Plus, FileDown, Loader2 } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { PinGate } from "@/components/PinGate";
@@ -8,20 +8,17 @@ import { SummaryBar } from "@/components/SummaryBar";
 import { SearchBar } from "@/components/SearchBar";
 import { SideTabs } from "@/components/SideTabs";
 import { GuestForm } from "@/components/GuestForm";
+import { PrintView } from "@/components/PrintView";
 import { useGuests } from "@/hooks/useGuests";
-import { downloadCsv } from "@/lib/csv";
+import { useGoal } from "@/hooks/useGoal";
 import { t } from "@/lib/strings";
 import type { Guest, GuestInput, Side } from "@/types";
 
-const GOAL_KEY = "wgl:headcount-goal";
 const UNLOCK_KEY = "wgl:unlocked";
 
-function readInitialGoal(): number {
-  const stored = localStorage.getItem(GOAL_KEY);
-  if (stored) return Math.max(1, Number(stored) || 1);
-  const fromEnv = Number(import.meta.env.VITE_HEADCOUNT_GOAL);
-  return Number.isFinite(fromEnv) && fromEnv > 0 ? fromEnv : 150;
-}
+// Fallback goal until the shared value loads from the DB
+const envGoal = Number(import.meta.env.VITE_HEADCOUNT_GOAL);
+const GOAL_FALLBACK = Number.isFinite(envGoal) && envGoal > 0 ? envGoal : 150;
 
 function normalize(s: string): string {
   return s.trim().replace(/\s+/g, " ").toLowerCase();
@@ -43,7 +40,7 @@ export default function App() {
   } = useGuests();
 
   const [search, setSearch] = useState("");
-  const [goal, setGoal] = useState<number>(readInitialGoal);
+  const { goal, setGoal } = useGoal(GOAL_FALLBACK);
   const [activeSide, setActiveSide] = useState<Side>("groom");
   const [formOpen, setFormOpen] = useState(false);
   const [editingGuest, setEditingGuest] = useState<Guest | null>(null);
@@ -63,23 +60,9 @@ export default function App() {
   const hasAnyGroom = guests.some((g) => g.side === "groom");
   const hasAnyBride = guests.some((g) => g.side === "bride");
 
-  const existingGroups = useMemo(() => {
-    const set = new Set<string>();
-    for (const g of guests) {
-      const name = (g.group_name ?? "").trim();
-      if (name) set.add(name);
-    }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "ar"));
-  }, [guests]);
-
   function handleUnlock() {
     sessionStorage.setItem(UNLOCK_KEY, "1");
     setUnlocked(true);
-  }
-
-  function handleGoalChange(next: number) {
-    setGoal(next);
-    localStorage.setItem(GOAL_KEY, String(next));
   }
 
   function handleAdd() {
@@ -108,16 +91,13 @@ export default function App() {
         action: {
           label: t.del.undo,
           onClick: () => {
-            // نرجّعه بنفس بياناته ونفس الـ id
+            // Restore it with the same data and same id
             void restoreGuest({
               id: guest.id,
               name: guest.name,
               side: guest.side,
               group_name: guest.group_name,
               party_size: guest.party_size,
-              phone: guest.phone,
-              rsvp_status: guest.rsvp_status,
-              notes: guest.notes,
               created_at: guest.created_at,
             }).catch(() => toast.error(t.errorLoad));
           },
@@ -139,8 +119,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-[100dvh] pb-28">
-      {/* الهيدر */}
+    <>
+    <div className="app-root min-h-[100dvh] pb-28">
+      {/* Header */}
       <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur no-print">
         <div className="container space-y-3 py-3">
           <div className="flex items-center justify-between gap-2">
@@ -152,31 +133,17 @@ export default function App() {
                 <h1 className="text-lg font-extrabold leading-tight">
                   {t.appTitle}
                 </h1>
-                <p className="text-xs text-muted-foreground">
-                  {t.appSubtitle}
-                </p>
               </div>
             </div>
-            <div className="flex gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => downloadCsv(guests, "wedding-guests.csv")}
-                aria-label={t.tools.export}
-                disabled={guests.length === 0}
-              >
-                <Download className="h-5 w-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => window.print()}
-                aria-label={t.tools.print}
-                disabled={guests.length === 0}
-              >
-                <Printer className="h-5 w-5" />
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.print()}
+              disabled={guests.length === 0}
+            >
+              <FileDown className="h-4 w-4" />
+              {t.pdf.download}
+            </Button>
           </div>
           <SearchBar value={search} onChange={setSearch} />
         </div>
@@ -200,7 +167,7 @@ export default function App() {
             <SummaryBar
               guests={guests}
               goal={goal}
-              onGoalChange={handleGoalChange}
+              onGoalChange={setGoal}
             />
             <SideTabs
               groomGuests={groomGuests}
@@ -217,7 +184,7 @@ export default function App() {
         )}
       </main>
 
-      {/* زر الإضافة العائم */}
+      {/* Floating add button */}
       <div className="fixed bottom-5 end-5 z-30 no-print">
         <Button
           size="lg"
@@ -234,12 +201,15 @@ export default function App() {
         onOpenChange={setFormOpen}
         guest={editingGuest}
         defaultSide={activeSide}
-        existingGroups={existingGroups}
         findDuplicate={findDuplicate}
         onSubmit={handleSubmit}
       />
 
       <Toaster />
     </div>
+
+    {/* Print-only document for preparing invitations (Save as PDF) */}
+    <PrintView guests={guests} />
+    </>
   );
 }

@@ -4,9 +4,9 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!url || !anonKey) {
-  // رسالة واضحة في الـ console لو نسيت تظبط الـ .env
+  // Clear console message if the .env vars were not set up
   console.error(
-    "[Supabase] متغيرات البيئة ناقصة. اتأكد إن VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY موجودين في ملف .env"
+    "[Supabase] Missing environment variables. Make sure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in your .env file."
   );
 }
 

@@ -27,7 +27,7 @@ export function SidePanel({
 
   return (
     <section className="space-y-3">
-      {/* رأس الناحية بإحصائية سريعة */}
+      {/* Side header with a quick stat */}
       <div
         className={`flex items-center justify-between rounded-2xl px-4 py-3 ${meta.bgSoftClass}`}
       >
@@ -49,7 +49,7 @@ export function SidePanel({
         </div>
       </div>
 
-      {/* المحتوى */}
+      {/* Content */}
       {groups.length > 0 ? (
         <div className="space-y-4">
           {groups.map((group) => (

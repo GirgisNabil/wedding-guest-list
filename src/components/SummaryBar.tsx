@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Users, UserRound, Check, Pencil, Target } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { computeStats } from "@/lib/stats";
@@ -31,7 +30,7 @@ export function SummaryBar({ guests, goal, onGoalChange }: SummaryBarProps) {
 
   return (
     <div className="space-y-3 rounded-2xl border bg-card/70 p-4 shadow-sm backdrop-blur">
-      {/* الأرقام الكبيرة */}
+      {/* Big numbers */}
       <div className="grid grid-cols-2 gap-3">
         <div className="flex items-center gap-2 rounded-xl bg-muted/60 p-3">
           <UserRound className="h-5 w-5 text-primary" />
@@ -57,20 +56,7 @@ export function SummaryBar({ guests, goal, onGoalChange }: SummaryBarProps) {
         </div>
       </div>
 
-      {/* حالة الحضور */}
-      <div className="flex flex-wrap gap-2">
-        <Badge variant="yes" className="nums">
-          {t.rsvp.yes}: {stats.rsvp.yes}
-        </Badge>
-        <Badge variant="pending" className="nums">
-          {t.rsvp.pending}: {stats.rsvp.pending}
-        </Badge>
-        <Badge variant="no" className="nums">
-          {t.rsvp.no}: {stats.rsvp.no}
-        </Badge>
-      </div>
-
-      {/* شريط الهدف */}
+      {/* Goal bar */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-sm">
           <span className="flex items-center gap-1.5 font-semibold text-foreground">

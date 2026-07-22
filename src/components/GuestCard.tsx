@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, Trash2, Phone, StickyNote, Users } from "lucide-react";
+import { Pencil, Trash2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,13 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { t } from "@/lib/strings";
-import type { Guest, RsvpStatus } from "@/types";
-
-const RSVP_LABEL: Record<RsvpStatus, string> = {
-  pending: t.rsvp.pending,
-  yes: t.rsvp.yes,
-  no: t.rsvp.no,
-};
+import type { Guest } from "@/types";
 
 interface GuestCardProps {
   guest: Guest;
@@ -42,31 +36,7 @@ export function GuestCard({ guest, onEdit, onDelete }: GuestCardProps) {
               {party} {t.card.people}
             </Badge>
           )}
-          <Badge variant={guest.rsvp_status}>
-            {RSVP_LABEL[guest.rsvp_status]}
-          </Badge>
         </div>
-
-        {(guest.phone || guest.notes) && (
-          <div className="mt-1.5 flex flex-col gap-1 text-sm text-muted-foreground">
-            {guest.phone && (
-              <a
-                href={`tel:${guest.phone}`}
-                className="flex items-center gap-1.5 hover:text-foreground"
-                dir="ltr"
-              >
-                <Phone className="h-3.5 w-3.5 shrink-0" />
-                <span className="nums">{guest.phone}</span>
-              </a>
-            )}
-            {guest.notes && (
-              <span className="flex items-start gap-1.5">
-                <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {guest.notes}
-              </span>
-            )}
-          </div>
-        )}
       </div>
 
       <div className="flex shrink-0 gap-1 no-print">

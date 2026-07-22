@@ -1,159 +1,168 @@
-# 💍 قايمة معازيم الفرح — Wedding Guest List
+# 💍 Wedding Guest List — قايمة معازيم الفرح
 
-تطبيق صغير وخاص لينا إحنا الاتنين (العريس والعروسة) عشان نجهّز قايمة المعازيم مع بعض،
-كل واحد يدير ناحيته، ومن غير ما نعزم حد مرتين. الواجهة كلها بالعامية المصرية وشغّالة على
-الموبايل بالدرجة الأولى، والبيانات بتتزامن **لحظيًا** بين موبايلينا.
+A private, mobile-first, real-time wedding guest list for two people (the couple). Each
+person manages their own side (groom / bride), and the app warns you before adding the
+same person twice — handy when both sides share one extended family. The **app UI is in
+Egyptian Arabic (RTL)**; the codebase, comments, and this README are in English.
 
-A private, mobile-first, real-time wedding guest list for two people. UI is fully in
-Egyptian Arabic (RTL). Built with **React + Vite + TypeScript**, **shadcn/ui**, and
+Built with **React + Vite + TypeScript**, **shadcn/ui** (Radix + Tailwind), and
 **Supabase** (Postgres + Realtime). Deploys free to **GitHub Pages**.
 
 ---
 
-## ✨ المميزات / Features
+## ✨ Features
 
-- **ناحيتين**: لستة العريس ولستة العروسة (تابات على الموبايل، عمودين على الشاشة الكبيرة).
-- **تحذير التكرار**: لو ضفت اسم موجود قبل كده في أي ناحية، بيحذّرك ويوريك المعزوم الموجود —
-  عشان ما تعزمش نفس الشخص مرتين (تقدر تكمّل لو متأكد إنه شخص تاني).
-- **تزامن لحظي** بين أي جهازين مفتوحين التطبيق (Supabase Realtime).
-- **تجميع** المعازيم حسب العيلة/المجموعة، مع عدّاد لكل مجموعة.
-- **ملخص**: عدد المعازيم، إجمالي العدد (بالأفراد)، وتقسيم الحضور (هييجي/لسه/مش هييجي).
-- **هدف العدد**: شريط تقدّم لسعة القاعة، تقدر تعدّله.
-- **بحث** بالاسم، **تعديل/مسح** لكل معزوم مع **تراجع** بعد المسح.
-- **تصدير Excel (CSV)** و**طباعة** نسخة نظيفة للقاعة/الكاترينج.
-- **قفل برقم سري** بسيط مشترك بينكم.
-
----
-
-## 🧰 المتطلبات
-
-- [Node.js](https://nodejs.org/) نسخة 20 أو أحدث.
-- حساب [Supabase](https://supabase.com/) (مجاني).
-- حساب GitHub (للنشر على GitHub Pages).
+- **Two sides**: groom's list and bride's list — tabs on mobile, two columns on desktop.
+- **Duplicate warning**: adding a name that already exists on either side pops a warning
+  showing the existing entry, so you don't invite the same person twice (you can still
+  add if it's genuinely a different person).
+- **Real-time sync** between any two open devices (Supabase Realtime).
+- **Grouping** by family / group name, with a counter per group.
+- **Summary**: guest count, total headcount (sum of party sizes), and RSVP breakdown
+  (yes / pending / no).
+- **Headcount goal**: a progress bar toward your venue capacity; editable inline.
+- **Search** by name, **edit/delete** per guest with an **undo** toast after delete.
+- **CSV export** (Excel-friendly Arabic) and a clean **print** view for the venue/caterer.
+- **Simple shared PIN gate**.
 
 ---
 
-## 1) إعداد Supabase
+## 🧰 Prerequisites
 
-1. ادخل [supabase.com](https://supabase.com/) واعمل **New project**.
-2. من القايمة الجنب: **SQL Editor** → **New query**.
-3. افتح ملف [`supabase/migration.sql`](supabase/migration.sql) من المشروع، انسخه كله،
-   الصقه في المحرر، ودوس **Run**. ده هيعمل:
-   - جدول `guests`.
-   - تفعيل Row Level Security مع سياسة مفتوحة (التطبيق خاص لشخصين).
-   - تفعيل الـ Realtime على الجدول.
-4. روح **Project Settings → API** وخُد منهم:
-   - **Project URL** → هيتحط في `VITE_SUPABASE_URL`.
-   - **anon public key** → هيتحط في `VITE_SUPABASE_ANON_KEY`.
+- [Node.js](https://nodejs.org/) v20 or newer.
+- A free [Supabase](https://supabase.com/) account.
+- A GitHub account (for GitHub Pages deployment).
 
 ---
 
-## 2) التشغيل محليًا (Local dev)
+## 1) Supabase setup
+
+1. Go to [supabase.com](https://supabase.com/) and create a **New project**.
+2. In the sidebar: **SQL Editor** → **New query**.
+3. Open [`supabase/migration.sql`](supabase/migration.sql), copy all of it, paste it into
+   the editor, and click **Run**. This creates:
+   - the `guests` table,
+   - Row Level Security with a permissive policy (private 2-person app),
+   - the Realtime publication on the table.
+4. Go to **Project Settings → API** and copy:
+   - **Project URL** → goes into `VITE_SUPABASE_URL`.
+   - **anon public** key → goes into `VITE_SUPABASE_ANON_KEY`.
+
+> Note: use the **anon / publishable** key (safe for the browser). Never put the
+> **secret / service_role** key in this app or in the repo.
+
+---
+
+## 2) Local development
 
 ```bash
-# انسخ ملف البيئة واملأه ببياناتك
+# Copy the env template and fill it in
 cp .env.example .env
-# افتح .env وحُط الـ URL والـ anon key والرقم السري
+# Edit .env: set your Supabase URL, anon key, and a PIN
 
 npm install
 npm run dev
 ```
 
-هيفتح على `http://localhost:5173`. اكتب الرقم السري (اللي حطيته في `VITE_APP_PIN`) وابدأ.
+Opens at `http://localhost:5173`. Enter the PIN (the value of `VITE_APP_PIN`) to get in.
 
-### متغيّرات البيئة (`.env`)
+### Environment variables (`.env`)
 
-| المتغير | الوصف |
+| Variable | Description |
 | --- | --- |
-| `VITE_SUPABASE_URL` | رابط مشروع Supabase |
-| `VITE_SUPABASE_ANON_KEY` | مفتاح anon public |
-| `VITE_APP_PIN` | الرقم السري المشترك اللي بيفتح التطبيق |
-| `VITE_HEADCOUNT_GOAL` | العدد المستهدف / سعة القاعة (مثلاً 150) |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | anon / publishable public key |
+| `VITE_APP_PIN` | Shared PIN that unlocks the app |
+| `VITE_HEADCOUNT_GOAL` | Target headcount / venue capacity (e.g. 150) |
 
 ---
 
-## 3) النشر على GitHub Pages
+## 3) Deploy to GitHub Pages
 
-> ⚠️ **مهم جدًا بخصوص حساب GitHub**
-> لو عندك أكتر من حساب GitHub على الجهاز (مثلاً حساب شغل وحساب شخصي)، اتأكد إنك بتنشر
-> على حسابك **الشخصي**. اتأكد من الحساب النشِط بأمر:
+> ⚠️ **Account note**
+> If you have more than one GitHub account on your machine (e.g. work + personal), make
+> sure you deploy under the **correct** account. Check the active account with:
 > ```bash
 > gh auth status
 > ```
-> ولو محتاج تبدّل: `gh auth switch --user <your-personal-username>`
+> Switch if needed: `gh auth switch --user <your-username>`
 
-### أ) اعمل الريبو وارفع الكود
+### a) Create the repo and push
 
 ```bash
 git init
 git add .
 git commit -m "Wedding guest list app"
 git branch -M main
-# غيّر الرابط لريبو حسابك الشخصي
 git remote add origin git@github.com:<your-username>/wedding-guest-list.git
 git push -u origin main
 ```
 
-### ب) ظبط الأسرار (Secrets) في الريبو
+### b) Configure secrets in the repo
 
-من صفحة الريبو على GitHub: **Settings → Secrets and variables → Actions**.
+On the repo's GitHub page: **Settings → Secrets and variables → Actions**.
 
-- تحت تبويب **Secrets** أضف:
+- Under **Secrets** add:
   - `VITE_SUPABASE_URL`
   - `VITE_SUPABASE_ANON_KEY`
   - `VITE_APP_PIN`
-- تحت تبويب **Variables** أضف:
-  - `VITE_HEADCOUNT_GOAL` (مثلاً `150`)
+- Under **Variables** add:
+  - `VITE_HEADCOUNT_GOAL` (e.g. `150`)
 
-### ج) فعّل GitHub Pages
+### c) Enable GitHub Pages
 
-**Settings → Pages → Build and deployment → Source** → اختار **GitHub Actions**.
+**Settings → Pages → Build and deployment → Source** → choose **GitHub Actions**.
 
-### د) انشر
+### d) Deploy
 
-أي `push` على فرع `main` هيشغّل الـ workflow اللي في
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)، هيبني التطبيق وينشره.
-الرابط هيظهر في تبويب **Actions** وبرضه في **Settings → Pages**، وهيكون شكله:
+Any push to `main` runs the workflow in
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds and deploys.
+The URL appears under the **Actions** tab and in **Settings → Pages**, and looks like:
 
 ```
 https://<your-username>.github.io/wedding-guest-list/
 ```
 
-> ملاحظة: `vite.config.ts` بيستخدم `base: "./"` عشان الروابط تشتغل صح تحت مسار الريبو من
-> غير ما تحتاج تكتب اسم الريبو في أي مكان.
+> `vite.config.ts` uses `base: "./"` so asset paths work under the repo subpath without
+> hardcoding the repo name anywhere.
+
+> Because Vite inlines env vars **at build time**, whenever you change a secret you must
+> re-run the deploy (push to `main`, or `gh workflow run "Deploy to GitHub Pages"`).
 
 ---
 
-## 🔐 ملاحظة أمان
+## 🔐 Security note
 
-الرقم السري (`VITE_APP_PIN`) مجرد قفل بسيط عشان محدش يتلكك في اللستة لو الرابط وصله بالغلط.
-هو **مش حماية حقيقية**: أي حد معاه الرابط والـ anon key يقدر نظريًا يوصل للبيانات. التطبيق
-مصمم كده عن قصد (خاص لشخصين، البساطة أهم). ما تحطّش فيه بيانات حساسة أكتر من اللازم.
+The PIN (`VITE_APP_PIN`) is a light gate so nobody stumbles into the list if the link
+leaks — it is **not real security**. Anyone with the link and the anon key can, in theory,
+reach the data. This is intentional (private 2-person app, simplicity first). Don't store
+anything more sensitive than needed.
 
 ---
 
-## 📁 هيكل المشروع
+## 📁 Project structure
 
 ```
 src/
-  components/        # مكوّنات الواجهة
-    ui/              # مكوّنات shadcn/ui
-  hooks/useGuests.ts # جلب البيانات + التزامن اللحظي + الإضافة/التعديل/المسح
-  lib/               # supabase, strings (عربي), csv, stats, utils
-  types.ts           # أنواع TypeScript
+  components/        # UI components
+    ui/              # shadcn/ui primitives
+  hooks/useGuests.ts # data fetch + realtime sync + add/edit/delete
+  lib/               # supabase, strings (Arabic UI text), csv, stats, utils
+  types.ts           # TypeScript types
 supabase/migration.sql
 .github/workflows/deploy.yml
 ```
 
+All user-facing strings live in [`src/lib/strings.ts`](src/lib/strings.ts) — edit any
+wording there.
+
 ---
 
-## 🛠️ الأوامر
+## 🛠️ Scripts
 
-| الأمر | الوظيفة |
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | تشغيل محلي |
-| `npm run build` | فحص الأنواع (tsc) + بناء الإنتاج |
-| `npm run preview` | معاينة نسخة الإنتاج محليًا |
-| `npm run type-check` | فحص أنواع TypeScript بس |
-
-بالتوفيق في الفرح ❤️
+| `npm run dev` | Local dev server |
+| `npm run build` | Type-check (tsc) + production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run type-check` | TypeScript type-check only |

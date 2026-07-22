@@ -1,22 +1,19 @@
-import type { Guest, RsvpStatus, Side } from "@/types";
+import type { Guest, Side } from "@/types";
 import { t } from "@/lib/strings";
 
 export interface Stats {
   guests: number;
   heads: number;
-  rsvp: Record<RsvpStatus, number>;
 }
 
 export function computeStats(guests: Guest[]): Stats {
   const stats: Stats = {
     guests: 0,
     heads: 0,
-    rsvp: { yes: 0, no: 0, pending: 0 },
   };
   for (const g of guests) {
     stats.guests += 1;
     stats.heads += g.party_size || 1;
-    stats.rsvp[g.rsvp_status] = (stats.rsvp[g.rsvp_status] ?? 0) + 1;
   }
   return stats;
 }
@@ -28,7 +25,7 @@ export interface GuestGroup {
   heads: number;
 }
 
-// بيجمّع المعازيم حسب اسم المجموعة، مرتّبين أبجديًا، و"من غير مجموعة" في الآخر
+// Group guests by group name, sorted alphabetically, with "ungrouped" last
 export function groupGuests(guests: Guest[]): GuestGroup[] {
   const map = new Map<string, Guest[]>();
   for (const g of guests) {

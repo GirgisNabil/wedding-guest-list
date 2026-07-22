@@ -26,18 +26,16 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { t } from "@/lib/strings";
 import { SIDE_META } from "@/lib/stats";
-import type { Guest, GuestInput, RsvpStatus, Side } from "@/types";
+import type { Guest, GuestInput, Side } from "@/types";
 
 interface GuestFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   guest: Guest | null;
   defaultSide: Side;
-  existingGroups: string[];
   findDuplicate: (name: string, excludeId?: string | null) => Guest | null;
   onSubmit: (values: GuestInput, id?: string) => Promise<void>;
 }
@@ -47,20 +45,14 @@ interface FormState {
   side: Side;
   group_name: string;
   party_size: number;
-  phone: string;
-  rsvp_status: RsvpStatus;
-  notes: string;
 }
 
 function emptyState(side: Side): FormState {
   return {
     name: "",
     side,
-    group_name: "",
+    group_name: t.groups.choices[0],
     party_size: 1,
-    phone: "",
-    rsvp_status: "pending",
-    notes: "",
   };
 }
 
@@ -69,7 +61,6 @@ export function GuestForm({
   onOpenChange,
   guest,
   defaultSide,
-  existingGroups,
   findDuplicate,
   onSubmit,
 }: GuestFormProps) {
@@ -79,18 +70,15 @@ export function GuestForm({
   const [duplicate, setDuplicate] = useState<Guest | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // نعيد ضبط الفورم كل ما نفتحه (سواء إضافة أو تعديل)
+  // Reset the form each time it opens (whether adding or editing)
   useEffect(() => {
     if (!open) return;
     if (guest) {
       setForm({
         name: guest.name,
         side: guest.side,
-        group_name: guest.group_name ?? "",
+        group_name: guest.group_name ?? t.groups.choices[0],
         party_size: guest.party_size ?? 1,
-        phone: guest.phone ?? "",
-        rsvp_status: guest.rsvp_status,
-        notes: guest.notes ?? "",
       });
     } else {
       setForm(emptyState(defaultSide));
@@ -111,9 +99,6 @@ export function GuestForm({
         side: form.side,
         group_name: form.group_name.trim() || null,
         party_size: Math.max(1, Number(form.party_size) || 1),
-        phone: form.phone.trim() || null,
-        rsvp_status: form.rsvp_status,
-        notes: form.notes.trim() || null,
       };
       await onSubmit(values, guest?.id);
       onOpenChange(false);
@@ -128,7 +113,7 @@ export function GuestForm({
       setNameError(true);
       return;
     }
-    // فحص التكرار عبر الناحيتين (مع استثناء نفس المعزوم وقت التعديل)
+    // Check for a duplicate name across both sides (excluding this guest while editing)
     const dup = findDuplicate(form.name, guest?.id ?? null);
     if (dup) {
       setDuplicate(dup);
@@ -148,7 +133,7 @@ export function GuestForm({
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* الاسم */}
+            {/* Name */}
             <div className="space-y-1.5">
               <Label htmlFor="guest-name">{t.form.name}</Label>
               <Input
@@ -169,7 +154,7 @@ export function GuestForm({
               )}
             </div>
 
-            {/* الناحية */}
+            {/* Side */}
             <div className="space-y-1.5">
               <Label>{t.form.side}</Label>
               <div className="grid grid-cols-2 gap-2">
@@ -195,23 +180,25 @@ export function GuestForm({
               </div>
             </div>
 
-            {/* المجموعة + عدد الأفراد */}
+            {/* Group + party size */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="guest-group">{t.form.group}</Label>
-                <Input
-                  id="guest-group"
-                  list="group-suggestions"
+                <Label>{t.form.group}</Label>
+                <Select
                   value={form.group_name}
-                  onChange={(e) => update("group_name", e.target.value)}
-                  placeholder={t.form.groupPlaceholder}
-                  autoComplete="off"
-                />
-                <datalist id="group-suggestions">
-                  {existingGroups.map((g) => (
-                    <option key={g} value={g} />
-                  ))}
-                </datalist>
+                  onValueChange={(v) => update("group_name", v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={t.form.groupPlaceholder} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {t.groups.choices.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-1.5">
@@ -253,52 +240,6 @@ export function GuestForm({
               </div>
             </div>
 
-            {/* التليفون + الحضور */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="guest-phone">{t.form.phone}</Label>
-                <Input
-                  id="guest-phone"
-                  type="tel"
-                  inputMode="tel"
-                  value={form.phone}
-                  onChange={(e) => update("phone", e.target.value)}
-                  placeholder={t.form.phonePlaceholder}
-                  className="nums"
-                  autoComplete="off"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t.rsvp.label}</Label>
-                <Select
-                  value={form.rsvp_status}
-                  onValueChange={(v) => update("rsvp_status", v as RsvpStatus)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="pending">{t.rsvp.pending}</SelectItem>
-                    <SelectItem value="yes">{t.rsvp.yes}</SelectItem>
-                    <SelectItem value="no">{t.rsvp.no}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* ملاحظات */}
-            <div className="space-y-1.5">
-              <Label htmlFor="guest-notes">{t.form.notes}</Label>
-              <Textarea
-                id="guest-notes"
-                value={form.notes}
-                onChange={(e) => update("notes", e.target.value)}
-                placeholder={t.form.notesPlaceholder}
-                rows={2}
-              />
-            </div>
-
             <DialogFooter className="gap-2 pt-2">
               <Button type="submit" disabled={saving} className="flex-1">
                 {isEdit ? t.form.save : t.form.add}
@@ -315,7 +256,7 @@ export function GuestForm({
         </DialogContent>
       </Dialog>
 
-      {/* تحذير التكرار */}
+      {/* Duplicate-name warning */}
       <AlertDialog
         open={Boolean(duplicate)}
         onOpenChange={(o) => !o && setDuplicate(null)}

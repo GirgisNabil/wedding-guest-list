@@ -5,13 +5,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# صلاحيات النشر على GitHub Pages
+# Permissions required to deploy to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# نخلي نشر واحد بس شغّال في نفس الوقت
+# Only one deployment running at a time
 concurrency:
   group: pages
   cancel-in-progress: true
