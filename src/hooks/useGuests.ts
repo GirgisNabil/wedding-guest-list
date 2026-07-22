@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { nameSimilarity, SIMILARITY_THRESHOLD } from "@/lib/arabic";
+import {
+  nameSimilarity,
+  isExactArabicMatch,
+  SIMILARITY_THRESHOLD,
+} from "@/lib/arabic";
 import type { Guest, GuestInput } from "@/types";
 import type {
   RealtimePostgresChangesPayload,
@@ -153,7 +157,7 @@ export function useGuests(): UseGuestsResult {
         if (g.id === excludeId) continue;
         const score = nameSimilarity(name, g.name);
         if (score >= SIMILARITY_THRESHOLD && (!best || score > best.score)) {
-          best = { guest: g, exact: score === 1, score };
+          best = { guest: g, exact: isExactArabicMatch(name, g.name), score };
         }
       }
       return best;
