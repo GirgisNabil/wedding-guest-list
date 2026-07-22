@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { nameSimilarity, SIMILARITY_THRESHOLD } from "@/lib/arabic";
 import type { Guest, GuestInput } from "@/types";
 import type {
   RealtimePostgresChangesPayload,
 } from "@supabase/supabase-js";
 
-// Normalize a name for comparison: collapse extra spaces and lowercase it
-function normalizeName(name: string | null | undefined): string {
-  return (name ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+// Result of a duplicate check: the closest existing guest, and whether it's
+// an exact match (after Arabic normalization) or just a very similar name.
+export interface DuplicateMatch {
+  guest: Guest;
+  exact: boolean;
+  score: number;
 }
 
 export interface UseGuestsResult {
@@ -18,7 +22,7 @@ export interface UseGuestsResult {
   updateGuest: (id: string, patch: Partial<GuestInput>) => Promise<Guest>;
   deleteGuest: (id: string) => Promise<void>;
   restoreGuest: (guest: GuestInput) => Promise<Guest>;
-  findDuplicate: (name: string, excludeId?: string | null) => Guest | null;
+  findDuplicate: (name: string, excludeId?: string | null) => DuplicateMatch | null;
 }
 
 export function useGuests(): UseGuestsResult {
@@ -138,17 +142,21 @@ export function useGuests(): UseGuestsResult {
     []
   );
 
-  // Find a guest with the same name anywhere in the list (both sides),
-  // optionally excluding a given id (used while editing)
+  // Find the closest existing guest by name anywhere in the list (both sides),
+  // using Arabic-aware similarity (not exact text). Optionally excludes a given
+  // id (used while editing). Returns null if nothing is similar enough.
   const findDuplicate = useCallback(
-    (name: string, excludeId: string | null = null): Guest | null => {
-      const target = normalizeName(name);
-      if (!target) return null;
-      return (
-        guestsRef.current.find(
-          (g) => g.id !== excludeId && normalizeName(g.name) === target
-        ) ?? null
-      );
+    (name: string, excludeId: string | null = null): DuplicateMatch | null => {
+      if (!name.trim()) return null;
+      let best: DuplicateMatch | null = null;
+      for (const g of guestsRef.current) {
+        if (g.id === excludeId) continue;
+        const score = nameSimilarity(name, g.name);
+        if (score >= SIMILARITY_THRESHOLD && (!best || score > best.score)) {
+          best = { guest: g, exact: score === 1, score };
+        }
+      }
+      return best;
     },
     []
   );

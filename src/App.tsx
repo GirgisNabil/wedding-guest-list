@@ -11,6 +11,7 @@ import { GuestForm } from "@/components/GuestForm";
 import { PrintView } from "@/components/PrintView";
 import { useGuests } from "@/hooks/useGuests";
 import { useGoal } from "@/hooks/useGoal";
+import { normalizeArabic } from "@/lib/arabic";
 import { t } from "@/lib/strings";
 import type { Guest, GuestInput, Side } from "@/types";
 
@@ -20,8 +21,9 @@ const UNLOCK_KEY = "wgl:unlocked";
 const envGoal = Number(import.meta.env.VITE_HEADCOUNT_GOAL);
 const GOAL_FALLBACK = Number.isFinite(envGoal) && envGoal > 0 ? envGoal : 150;
 
+// Arabic-aware normalization so search ignores spelling variants (أ/ا, ة/ه, …)
 function normalize(s: string): string {
-  return s.trim().replace(/\s+/g, " ").toLowerCase();
+  return normalizeArabic(s);
 }
 
 export default function App() {

@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { t } from "@/lib/strings";
 import { SIDE_META } from "@/lib/stats";
+import type { DuplicateMatch } from "@/hooks/useGuests";
 import type { Guest, GuestInput, Side } from "@/types";
 
 interface GuestFormProps {
@@ -36,7 +37,10 @@ interface GuestFormProps {
   onOpenChange: (open: boolean) => void;
   guest: Guest | null;
   defaultSide: Side;
-  findDuplicate: (name: string, excludeId?: string | null) => Guest | null;
+  findDuplicate: (
+    name: string,
+    excludeId?: string | null
+  ) => DuplicateMatch | null;
   onSubmit: (values: GuestInput, id?: string) => Promise<void>;
 }
 
@@ -67,7 +71,7 @@ export function GuestForm({
   const isEdit = Boolean(guest);
   const [form, setForm] = useState<FormState>(emptyState(defaultSide));
   const [nameError, setNameError] = useState(false);
-  const [duplicate, setDuplicate] = useState<Guest | null>(null);
+  const [duplicate, setDuplicate] = useState<DuplicateMatch | null>(null);
   const [saving, setSaving] = useState(false);
 
   // Reset the form each time it opens (whether adding or editing)
@@ -263,24 +267,28 @@ export function GuestForm({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t.dup.title}</AlertDialogTitle>
-            <AlertDialogDescription>{t.dup.body}</AlertDialogDescription>
+            <AlertDialogTitle>
+              {duplicate?.exact ? t.dup.title : t.dup.titleSimilar}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {duplicate?.exact ? t.dup.body : t.dup.bodySimilar}
+            </AlertDialogDescription>
           </AlertDialogHeader>
 
           {duplicate && (
             <div className="rounded-xl border bg-muted/50 p-3 text-sm">
-              <div className="font-bold">{duplicate.name}</div>
+              <div className="font-bold">{duplicate.guest.name}</div>
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
                 <span>
-                  {t.dup.onSide}: {SIDE_META[duplicate.side].short}
+                  {t.dup.onSide}: {SIDE_META[duplicate.guest.side].short}
                 </span>
-                {duplicate.group_name && (
+                {duplicate.guest.group_name && (
                   <span>
-                    {t.dup.group}: {duplicate.group_name}
+                    {t.dup.group}: {duplicate.guest.group_name}
                   </span>
                 )}
                 <span className="nums">
-                  {t.dup.party}: {duplicate.party_size}
+                  {t.dup.party}: {duplicate.guest.party_size}
                 </span>
               </div>
             </div>
