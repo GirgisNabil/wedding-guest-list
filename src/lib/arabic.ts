@@ -20,6 +20,9 @@ export function normalizeArabic(input: string): string {
     // hamza on waw/ya (ؤ ئ) → bare hamza, then drop all bare hamza
     .replace(/[ؤئ]/g, "ء")
     .replace(/ء/g, "")
+    // collapse elongated/repeated letters: صاااافي → صافي, so stretching a
+    // letter for emphasis doesn't create a "different" name
+    .replace(/(.)\1+/g, "$1")
     // collapse whitespace and lowercase (for any latin chars)
     .replace(/\s+/g, " ")
     .toLowerCase();
